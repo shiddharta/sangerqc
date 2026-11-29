@@ -14,6 +14,10 @@ npm run preview   # serve dist/
 
 CI (`.github/workflows/ci.yml`) gates pushes to `main` and all PRs on `npm test` + `npm run build` + `npx html-validate dist/index.html` (config: `.htmlvalidate.json`; inline styles are intentionally allowed). Run all three locally before pushing — note `html-validate` is not a devDependency, so `npx` downloads it on first run.
 
+## Commits
+
+Use Conventional Commits for new work. Choose a lowercase type that describes the change and write an imperative subject, for example `feat: add single-read analysis`, `fix: preserve trace zoom`, or `docs: update the usage guide`. Add a scope when it helps, as in `fix(viewer): preserve trace zoom`. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+
 ## Deploy — GitHub Pages via Actions
 
 - Push to `main` → workflow builds `dist/` and deploys via `actions/deploy-pages`. Live at https://bioassembly.github.io/sangeranalyst
