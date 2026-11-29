@@ -1,5 +1,7 @@
 # Assembly-Focused Implementation Results
 
+This document records the initial assembly-focused implementation and its local checks. Later releases added manual trimming, consensus editing, and prefilled BLAST. See the [v1.3.0 changelog](https://github.com/bioassembly/sangeranalyst/releases/tag/v1.3.0) and [current README](../../README.md).
+
 Implemented the core roadmap across the frontend and API. Batch assembly, reference mapping, manual editing, and the separate ORF/motif project remain deferred. Validation was performed locally before committing; deployment verification remains pending.
 
 ## Changes

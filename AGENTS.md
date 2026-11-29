@@ -12,7 +12,7 @@ npm run build     # build to dist/
 npm run preview   # serve dist/
 ```
 
-CI (`.github/workflows/ci.yml`) gates pushes to `main` and all PRs on `npm test` + `npm run build` + `npx html-validate dist/index.html` (config: `.htmlvalidate.json`; inline styles are intentionally allowed). Run all three locally before pushing — note `html-validate` is not a devDependency, so `npx` downloads it on first run.
+CI (`.github/workflows/ci.yml`) runs unit and browser tests, builds the site, and checks the generated HTML on PRs and pushes to `main`. Run `npm test`, `npm run test:browser`, `npm run build`, and `npx --yes html-validate dist/index.html` before pushing changes to the app.
 
 ## Commits
 
@@ -32,8 +32,9 @@ Use Conventional Commits for new work. Choose a lowercase type that describes th
 
 ## API contract (frontend ↔ backend)
 
-POST multipart FormData with fields: `fileF`, `fileR` (.ab1), optional `primerF`/`primerR` (uploaded file or pasted sequence), `mottCutoff`, `minPhred`, `secondary_peak_threshold`.
-Response JSON: `data.outputs.consensus_strict`, `data.outputs.consensus_full`, optional `data.outputs.primer_trim`, and `data.warnings[]` rendered using textContent. Optional `data.analysis` supplies primer outcomes; failed matches/fallbacks stay visible. There is no analysis JSON download. Non-ORF `data.summary` remains available to API clients but is not rendered. No ORF or inspector dashboard is maintained.
+POST one or both `.ab1` uploads in `fileF` and `fileR`. Single chromatogram mode always uses `fileF`. The request accepts optional `primerF` and `primerR`, the three analysis settings, and manual ranges in `trimF` and `trimR`. Manual ranges are inclusive and use one-based original read positions.
+
+`data.outputs` supplies FASTAs and reports for paired consensus, individual reads, and primer-trimmed results where available. Use `data.summary.alignment` for coordinates, per-output spans, coverage, and trace links. The text reports provide a fallback for older API responses. `data.analysis` supplies primer outcomes and records the applied settings. Display each item in `data.warnings` as text in its own warning box. Keep the detailed overlap reason in the downloadable report.
 
 ## Coupling points & gotchas
 
@@ -41,7 +42,7 @@ Response JSON: `data.outputs.consensus_strict`, `data.outputs.consensus_full`, o
 - Preserve the original blue theme, page width, header, and form layout. Results use a Quarto-style output tabset (High confidence, Full merge, optional Primer trimmed) with native ARIA tab keyboard navigation. Input chromatograms load client-side as soon as reads are selected or the demo is loaded; the analysis API is not needed to display traces. Final sequences and read alignments come from the API. `results.js` extracts paired-read alignment blocks from reports without changing coordinates or spacing. Primer-trimmed output crops the existing server alignment to the retained consensus span, preserving oriented-read positions and recalculating identity/gap metrics for that span.
 - `traceviewer.js` provides `parseABIF` and the input chromatogram viewer, including zoom, pan, orientation, and quality overlays. Keep its canvas/control IDs in sync with `app.js` and `index.astro`. Demo, drop, and swap operations must refresh both traces after updating the read files. Keep ABIF parsing and quality tests when changing presentation.
 - Balanced peak scaling uses one linear scale per visible read and explicitly marks tall peaks that exceed the plot; Fit all peaks displays the full signal. Scaling is visual only: secondary-peak ratios always come from the original traces. The marker picker uses original .ab1 positions and labels bases in the displayed orientation. Secondary peaks are screened only on the server. Its response includes original-read candidates down to 1% across the full read, so the viewer can filter changed Mott windows and thresholds without re-screening. The consensus uses only candidates inside its request Mott window and threshold. Changing files clears the cache; settings changes retain it. On-canvas calls use separate primary and secondary letter rows.
-- Consensus outputs are rendered via `renderSeq` (`sequtils.js:renderReportHtml`) which wraps IUPAC ambiguity codes in `<span class="amb">` strictly on FASTA sequence lines (between `>` and the first blank/`#` line). Clean FASTA exports (`extractCleanFasta`) strip all `#` report and alignment lines.
+- `renderConsensusHtml` highlights bases on FASTA sequence lines and adds trace links where coordinates are available. `extractCleanFasta` takes the FASTA header and sequence from the report for export.
 - File inputs pre-validate on change: ABIF magic bytes + 5 MB size, inline error `<div class="file-err">` inserted after the input (`fileFErr`/`fileRErr`). Backend errors are mapped: 400 shows the backend's JSON message, 413/500 get friendly overrides.
 - Client enforces 5 MB max per file and 5M characters per pasted primer; keep that limit when touching validation.
 - Pasted primers are validated by `cleanAndValidateDNA(seq, 10)` — IUPAC ambiguity codes accepted, minimum 10 bases; validation messages must stay in sync with that behavior. Primer *files* get the same validation via `validatePrimerFile`.

@@ -1,5 +1,7 @@
 # SangerAnalyst: Assembly-Focused Improvement Plan
 
+This roadmap records the original proposal. The [v1.3.0 changelog](https://github.com/bioassembly/sangeranalyst/releases/tag/v1.3.0) describes what shipped.
+
 **Status:** Core implementation completed locally; see [implementation results](assembly-implementation.md) for validation limits.
 **Prepared:** 2026-11-09.
 **Scope:** The `sangeranalyst/` frontend and `sangeranalyst-api/` backend.

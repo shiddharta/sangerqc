@@ -1,5 +1,7 @@
 # Results interface improvement plan
 
+This document records the earlier interface review. The [README](../README.md) describes the v1.3.0 controls and exports.
+
 ## Implemented in this revision
 
 - Separate identity and gap summaries, with percentages and original alignment-column counts.
