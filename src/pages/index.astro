@@ -696,8 +696,8 @@ const readTabs = [
         Scan this QR with your DANA app.
       </div>
       <div style="display:flex;justify-content:center;margin-bottom:12px;">
-        <img src={`${b}/assets/support/dana-qr.jpeg`} alt="DANA QR Code"
-             style="width:220px;height:auto;border-radius:8px;" />
+        <canvas id="danaQrCanvas" width="220" height="221" role="img" aria-label="DANA QR Code"
+                style="width:220px;height:221px;border-radius:8px;display:block;"></canvas>
       </div>
       <div class="small" style="text-align:center;margin-bottom:16px;">
         Your support means a lot, thank you 😁

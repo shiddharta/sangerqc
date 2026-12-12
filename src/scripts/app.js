@@ -1460,6 +1460,37 @@ const danaOverlay = document.getElementById('danaOverlay');
 const danaBackdrop = document.getElementById('danaBackdrop');
 const danaModalBox = document.getElementById('danaModalBox');
 const danaClose = document.getElementById('danaClose');
+const danaQrCanvas = document.getElementById('danaQrCanvas');
+let danaQrDrawn = false;
+
+async function renderDanaQr() {
+  if (danaQrDrawn || !danaQrCanvas) return;
+  try {
+    const { DANA_QR_DATA } = await import('./danaQrData.js');
+    const b64 = DANA_QR_DATA.includes(',') ? DANA_QR_DATA.split(',')[1] : DANA_QR_DATA;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = 220;
+    const cssH = Math.round((bitmap.height / bitmap.width) * cssW);
+    danaQrCanvas.width = Math.round(cssW * dpr);
+    danaQrCanvas.height = Math.round(cssH * dpr);
+    danaQrCanvas.style.width = `${cssW}px`;
+    danaQrCanvas.style.height = `${cssH}px`;
+    const ctx = danaQrCanvas.getContext('2d');
+    if (ctx) {
+      ctx.scale(dpr, dpr);
+      ctx.drawImage(bitmap, 0, 0, cssW, cssH);
+      danaQrCanvas.dataset.qrReady = 'true';
+      danaQrDrawn = true;
+    }
+    bitmap.close();
+  } catch (err) {
+    console.error('Failed to render DANA QR:', err);
+  }
+}
 
 function openDanaModal() {
   if (supportOverlay.classList.contains('show')) {
@@ -1472,6 +1503,7 @@ function openDanaModal() {
   danaBackdrop.classList.add('show');
   danaModalBox.classList.add('show');
   danaOverlay.setAttribute('aria-hidden', 'false');
+  renderDanaQr();
   danaClose?.focus();
 }
 
