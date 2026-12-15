@@ -16,6 +16,7 @@ const b = import.meta.env.BASE_URL.replace(/\/$/, '');
 const withBase = (path: string) => new URL(import.meta.env.BASE_URL + path, Astro.site).href;
 const canonical = withBase('');
 const ogImage = withBase('assets/og-image.png');
+const cfAnalyticsToken = (import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN ?? '').trim();
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -134,5 +135,17 @@ const jsonLd = {
   </head>
   <body>
     <slot />
+    {cfAnalyticsToken && (
+      <script is:inline define:vars={{ cfAnalyticsToken }}>
+        (function () {
+          if (location.hostname !== 'bioassembly.github.io') return;
+          var s = document.createElement('script');
+          s.defer = true;
+          s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+          s.setAttribute('data-cf-beacon', JSON.stringify({ token: cfAnalyticsToken, spa: true }));
+          document.body.appendChild(s);
+        })();
+      </script>
+    )}
   </body>
 </html>

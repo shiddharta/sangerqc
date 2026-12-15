@@ -38,6 +38,8 @@ jobs:
         run: npm run test:browser
 
       - name: Build site
+        env:
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
         run: npm run build
 
       - name: Lint built HTML
